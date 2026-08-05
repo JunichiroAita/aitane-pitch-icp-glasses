@@ -207,35 +207,8 @@ window.addEventListener("error", function () {
     box-shadow: 0 18px 50px rgba(10,15,31,0.14);
     background: linear-gradient(180deg, #f4f6fb 0%, #e8ecf5 58%, #d8dde9 58.5%, #cfd5e3 100%);
   }
-  /* room: window + wall */
-  .pov .win {
-    position: absolute; top: 34px; right: 40px; width: 190px; height: 150px;
-    border-radius: 8px; border: 6px solid #e2e6ef;
-    background: linear-gradient(160deg, #dbeaff 0%, #eef5ff 60%, #fef3e2 100%);
-  }
-  .pov .win::after { content:""; position:absolute; top:0; bottom:0; left:50%; width:6px; background:#e2e6ef; }
-  /* meeting table */
-  .pov .table {
-    position: absolute; left: -8%; right: -8%; bottom: -90px; height: 220px;
-    background: linear-gradient(180deg, #f7f4ee 0%, #ece6da 100%);
-    border-top: 2px solid #ded7c8;
-    transform: perspective(500px) rotateX(38deg);
-    transform-origin: 50% 0;
-  }
-  .pov .doc {
-    position: absolute; bottom: 44px; width: 120px; height: 64px; border-radius: 4px;
-    background: #ffffff; box-shadow: 0 3px 10px rgba(10,15,31,0.12);
-    transform: perspective(400px) rotateX(32deg);
-  }
-  .pov .doc.d1 { left: 120px; }
-  .pov .doc.d2 { left: 258px; bottom: 38px; width: 104px; }
-  .pov .doc i { display:block; height: 5px; margin: 9px 12px 0; border-radius: 3px; background: #e3e6ee; }
-  .pov .doc i:first-child { background: #c9d6f5; width: 55%; margin-left: 12px; }
-  /* the customer silhouette */
-  .pov .op { position: absolute; left: 26.5%; bottom: 74px; transform: translateX(-50%); }
-  .pov .op .head { width: 74px; height: 84px; border-radius: 40px 40px 34px 34px; margin: 0 auto; background: linear-gradient(180deg, #39435f 0%, #2a3350 100%); }
-  .pov .op .body2 { width: 190px; height: 96px; border-radius: 48px 48px 0 0; margin-top: 10px; background: linear-gradient(180deg, #2f3a58 0%, #232c46 100%); }
-  .pov .op .collar { position:absolute; left:50%; top:88px; transform:translateX(-50%); width: 26px; height: 30px; background: #f0f2f7; clip-path: polygon(50% 100%, 0 0, 100% 0); }
+  /* photographic meeting-room scene (SVG, shallow depth of field) */
+  .pov .scn { position: absolute; inset: 0; width: 100%; height: 100%; }
 
   /* view label */
   .pov .lb {
@@ -612,11 +585,104 @@ window.addEventListener("error", function () {
 
     <!-- POV viewport -->
     <div class="pov rv" style="--d:0.25s;" id="pov">
-      <div class="win"></div>
-      <div class="table"></div>
-      <div class="doc d1"><i></i><i></i><i></i></div>
-      <div class="doc d2"><i></i><i></i></div>
-      <div class="op"><div class="head"></div><div class="collar"></div><div class="body2"></div></div>
+      <!-- photographic scene: blurred meeting room, natural light, film grain -->
+      <svg class="scn" viewBox="0 0 660 448" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="wall" x1="0" y1="0" x2="0.25" y2="1">
+            <stop offset="0" stop-color="#d8d4cd"/>
+            <stop offset="0.55" stop-color="#c2bdb4"/>
+            <stop offset="1" stop-color="#aaa49a"/>
+          </linearGradient>
+          <linearGradient id="sky" x1="0" y1="0" x2="0.3" y2="1">
+            <stop offset="0" stop-color="#fbfdff"/>
+            <stop offset="0.6" stop-color="#eaf1f6"/>
+            <stop offset="1" stop-color="#d9e4ec"/>
+          </linearGradient>
+          <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#c0a683"/>
+            <stop offset="0.12" stop-color="#a98e6a"/>
+            <stop offset="1" stop-color="#6e5a41"/>
+          </linearGradient>
+          <linearGradient id="suit" x1="0" y1="0" x2="0.3" y2="1">
+            <stop offset="0" stop-color="#3a4152"/>
+            <stop offset="1" stop-color="#20242e"/>
+          </linearGradient>
+          <linearGradient id="shaft" x1="1" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffffff" stop-opacity="0.14"/>
+            <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+          </linearGradient>
+          <filter id="b2"><feGaussianBlur stdDeviation="2.4"/></filter>
+          <filter id="b4"><feGaussianBlur stdDeviation="4"/></filter>
+          <filter id="b8"><feGaussianBlur stdDeviation="8"/></filter>
+          <filter id="b16"><feGaussianBlur stdDeviation="16"/></filter>
+          <filter id="grain">
+            <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/>
+            <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.055 0"/>
+          </filter>
+        </defs>
+
+        <!-- wall -->
+        <rect x="0" y="0" width="660" height="448" fill="url(#wall)"/>
+        <!-- ambient daylight bloom from the window -->
+        <ellipse cx="560" cy="140" rx="260" ry="200" fill="#ffffff" opacity="0.45" filter="url(#b16)"/>
+        <!-- window with city haze -->
+        <g filter="url(#b4)">
+          <rect x="428" y="8" width="226" height="252" rx="6" fill="url(#sky)"/>
+          <rect x="452" y="196" width="42" height="58" fill="#c3ccd4" opacity="0.75"/>
+          <rect x="506" y="176" width="30" height="78" fill="#b7c1ca" opacity="0.7"/>
+          <rect x="548" y="206" width="52" height="48" fill="#c9d2d9" opacity="0.75"/>
+          <rect x="539" y="8" width="7" height="252" fill="#a9aeb3" opacity="0.85"/>
+          <rect x="428" y="128" width="226" height="6" fill="#a9aeb3" opacity="0.85"/>
+        </g>
+        <!-- bokeh highlights -->
+        <g filter="url(#b8)">
+          <circle cx="472" cy="60" r="16" fill="#ffffff" opacity="0.5"/>
+          <circle cx="590" cy="92" r="12" fill="#fff6e6" opacity="0.55"/>
+          <circle cx="626" cy="46" r="20" fill="#ffffff" opacity="0.4"/>
+          <circle cx="520" cy="34" r="9" fill="#ffffff" opacity="0.5"/>
+        </g>
+        <!-- far whiteboard -->
+        <g filter="url(#b8)" opacity="0.65">
+          <rect x="96" y="34" width="200" height="122" rx="4" fill="#eceae6"/>
+          <rect x="112" y="58" width="92" height="7" rx="3.5" fill="#c6c9ce"/>
+          <rect x="112" y="76" width="128" height="7" rx="3.5" fill="#d3d6da"/>
+          <rect x="112" y="94" width="70" height="7" rx="3.5" fill="#cdd0d5"/>
+        </g>
+
+        <!-- the customer: out-of-focus businessman, backlit by the window -->
+        <g filter="url(#b2)">
+          <path d="M 60 448 C 66 340 104 276 175 264 C 246 276 284 340 290 448 Z" fill="url(#suit)"/>
+          <path d="M 152 262 L 175 300 L 198 262 L 186 252 L 164 252 Z" fill="#e8e8ea"/>
+          <path d="M 168 268 L 175 302 L 182 268 L 175 262 Z" fill="#4a5878"/>
+          <ellipse cx="175" cy="196" rx="30" ry="35" fill="#b98f72"/>
+          <ellipse cx="171" cy="188" rx="27" ry="26" fill="#a97f63" opacity="0.35"/>
+          <path d="M 143 186 C 142 156 156 142 175 142 C 194 142 208 156 207 186 C 200 168 190 162 175 162 C 160 162 150 168 143 186 Z" fill="#2b2119"/>
+          <path d="M 146 196 C 146 210 150 222 158 230 L 152 204 Z" fill="#8f6a50" opacity="0.5"/>
+          <path d="M 290 430 C 276 356 252 300 214 278 C 252 306 272 366 278 448 L 290 448 Z" fill="#ffffff" opacity="0.12"/>
+        </g>
+
+        <!-- conference table in the near field, heavily defocused -->
+        <g>
+          <path d="M -10 348 L 670 348 L 670 448 L -10 448 Z" fill="url(#wood)" filter="url(#b4)"/>
+          <rect x="-10" y="344" width="680" height="8" fill="#d9c4a3" opacity="0.6" filter="url(#b4)"/>
+          <g filter="url(#b4)">
+            <rect x="292" y="312" width="118" height="40" rx="4" fill="#d5d7da"/>
+            <rect x="296" y="348" width="110" height="6" rx="3" fill="#b9bcc0"/>
+          </g>
+          <g filter="url(#b4)">
+            <rect x="128" y="360" width="104" height="30" rx="3" fill="#f4f2ee" transform="rotate(-5 180 375)"/>
+            <rect x="196" y="382" width="92" height="26" rx="3" fill="#efece7" transform="rotate(3 242 395)"/>
+          </g>
+          <g filter="url(#b2)">
+            <ellipse cx="452" cy="384" rx="17" ry="7" fill="#5e4d38"/>
+            <path d="M 436 384 L 438 362 Q 452 356 466 362 L 468 384 Z" fill="#f2ede6"/>
+          </g>
+        </g>
+
+        <!-- window light shaft + film grain -->
+        <polygon points="428,0 660,0 660,300 240,448 140,448" fill="url(#shaft)" filter="url(#b16)"/>
+        <rect x="0" y="0" width="660" height="448" filter="url(#grain)" opacity="0.8"/>
+      </svg>
 
       <div class="lb before en">PLAIN VIEW — 記憶と度胸だけで戦う</div>
       <div class="lb after en">AITANE VIEW — AIが隣にいる</div>
@@ -842,10 +908,49 @@ window.addEventListener("error", function () {
   <div class="slide-num en">07</div>
 </section>
 
-<!-- 08. Why now -->
-<section class="slide g-amber">
+<!-- 08. Data governance / privacy -->
+<section class="slide">
   <div class="chnum en">07</div>
-  <div class="eyebrow en rv">——&nbsp;&nbsp;07 — WHY NOW</div>
+  <div class="eyebrow en rv">——&nbsp;&nbsp;07 — CAN WE HOLD THIS DATA?</div>
+  <h2 class="title rv" style="--d:0.05s;">このデータは、持てるのか。<span style="color:var(--blue);">——持てる。ただし「同意と設計」が前提</span></h2>
+  <div class="body" style="flex-direction:row; gap:22px; align-items:stretch; margin-top:12px;">
+    <div style="width:430px; flex:none; display:flex; flex-direction:column; gap:12px;">
+      <div class="eyebrow en rv" style="--d:0.15s; margin-bottom:0; color:var(--red);">RISKS — 直視すべきリスク</div>
+      <div class="card rv" style="--d:0.25s; border-color:rgba(220,38,38,0.25); padding:16px 20px;">
+        <p class="lead" style="font-size:12.5px;"><b style="color:var(--text);">① 個人情報保護法</b> — 顔映像・音声は個人情報。無断の秘密録音は刑事上直ちに違法ではないが、プライバシー侵害の民事リスクと信頼毀損が残る。</p>
+      </div>
+      <div class="card rv" style="--d:0.35s; border-color:rgba(220,38,38,0.25); padding:16px 20px;">
+        <p class="lead" style="font-size:12.5px;"><b style="color:var(--text);">② 相手企業の機密</b> — 商談内容は相手の営業秘密・NDA対象を含み得る。「誰のデータか」を曖昧にしたまま蓄積はできない。</p>
+      </div>
+      <div class="card rv" style="--d:0.45s; border-color:rgba(220,38,38,0.25); padding:16px 20px;">
+        <p class="lead" style="font-size:12.5px;"><b style="color:var(--text);">③ 社会的受容性</b> — Meta Ray-BanでもLED無効化改造による盗撮が問題化し、EUでは規制議論。「気づかれずに録る」はB2Bでは論外。</p>
+      </div>
+    </div>
+    <div class="grow" style="display:flex; flex-direction:column; gap:12px;">
+      <div class="eyebrow en rv" style="--d:0.2s; margin-bottom:0; color:var(--blue);">OUR ANSWER — 同意と設計で、資産に変える</div>
+      <div class="card rv" style="--d:0.3s; border-color:rgba(52,117,255,0.4); background:rgba(52,117,255,0.03); padding:16px 20px;">
+        <p class="lead" style="font-size:12.5px;"><b style="color:var(--text);">同意ファースト</b> — 当事者の同意ある録音・録画は適法。商談冒頭にワンタップで許可を取得し、同意記録をログとして保存。同意がなければ録らない。</p>
+      </div>
+      <div class="card rv" style="--d:0.4s; border-color:rgba(52,117,255,0.4); background:rgba(52,117,255,0.03); padding:16px 20px;">
+        <p class="lead" style="font-size:12.5px;"><b style="color:var(--text);">データの帰属を契約で固定</b> — 商談データは利用企業のもの。当社は委託先として処理し、勝手な二次利用はしない。AI学習利用は顧客のオプトイン。</p>
+      </div>
+      <div class="card rv" style="--d:0.5s; border-color:rgba(52,117,255,0.4); background:rgba(52,117,255,0.03); padding:16px 20px;">
+        <p class="lead" style="font-size:12.5px;"><b style="color:var(--text);">Privacy by Design（β設計方針）</b> — 録画中は端末の物理LEDで明示（Meta標準・改造検知でカメラ無効化）。即時暗号化・国内保存・保持期間は顧客が設定・アクセス制御と監査ログ。</p>
+      </div>
+      <div class="card deep rv" style="--d:0.6s; padding:14px 20px;">
+        <p class="lead" style="font-size:12.5px;">この<b style="color:var(--text);">「同意を前提にした透明な運用」の実務ノウハウ</b>こそ、後発が最も真似しにくい参入障壁になる。</p>
+      </div>
+    </div>
+  </div>
+  <div class="srcnote rv en" style="--d:0.7s; margin-top:8px;">SOURCES: 個人情報保護法・弁護士解説（秘密録音の適法性）/ Meta (Jul 2026, capture-LED tamper protection) / EU規制動向　—　調査日: 2026-08-05</div>
+  <div class="copyright">© Aitane Co., Ltd.</div>
+  <div class="slide-num en">08</div>
+</section>
+
+<!-- 09. Why now -->
+<section class="slide g-amber">
+  <div class="chnum en">08</div>
+  <div class="eyebrow en rv">——&nbsp;&nbsp;08 — WHY NOW</div>
   <h2 class="title rv" style="--d:0.05s;">ハードは、すでに普及曲線に乗った</h2>
   <p class="accent o rv" style="--d:0.12s;">グラスを「作る」競争は巨人が決着させる。当社が獲るのは「営業×グラス」というソフトの空白。</p>
   <div class="body" style="justify-content:center;">
@@ -873,14 +978,14 @@ window.addEventListener("error", function () {
     <div class="srcnote rv en" style="--d:0.55s; margin-top:14px;">SOURCES: CNBC (Feb 2026) / Bloomberg (Jan 2026) / IDC Smart Glasses Forecast (2026) / SCMP (Nov 2025)　—　調査日: 2026-08-05</div>
   </div>
   <div class="copyright">© Aitane Co., Ltd.</div>
-  <div class="slide-num en">08</div>
+  <div class="slide-num en">09</div>
 </section>
 
-<!-- 09. Execution -->
+<!-- 10. Execution -->
 <section class="slide g-navy">
   <div class="stripes"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-  <div class="chnum en">08</div>
-  <div class="eyebrow en rv">——&nbsp;&nbsp;08 — EXECUTION</div>
+  <div class="chnum en">09</div>
+  <div class="eyebrow en rv">——&nbsp;&nbsp;09 — EXECUTION</div>
   <h2 class="title rv" style="--d:0.05s;">構想ではなく、実装が始まっている</h2>
   <div class="body" style="flex-direction:row; gap:24px; align-items:stretch; margin-top:10px;">
     <div class="ph grow rv" style="--d:0.25s;">
@@ -915,10 +1020,10 @@ window.addEventListener("error", function () {
     </div>
   </div>
   <div class="copyright">© Aitane Co., Ltd.</div>
-  <div class="slide-num en">09</div>
+  <div class="slide-num en">10</div>
 </section>
 
-<!-- 10. Back cover -->
+<!-- 11. Back cover -->
 <section class="slide cover g-navy">
   <div class="stripes"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div>
